@@ -51,7 +51,7 @@ type ToggleProps = Omit<
 type ToggleProviderDefaults = Pick<ToggleProps, 'variant'>;
 
 type ToggleGroupOption<Value extends string = string> = Omit<
-  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  React.ComponentProps<'button'>,
   'children' | 'defaultValue' | 'onChange' | 'value'
 > & {
   label: React.ReactNode;

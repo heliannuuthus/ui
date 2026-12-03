@@ -1,30 +1,27 @@
-import {
-  Children,
-  forwardRef,
-  type ComponentPropsWithoutRef,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { Children, type CSSProperties, type ReactNode } from 'react';
 
 import { cn } from '../lib/utils';
+import type {
+  NativeElementProps,
+  SemanticSlotClasses,
+  SemanticSlotStyles,
+  SemanticStyleProps,
+} from '../types/props';
 
-type BadgeClasses = {
-  indicator?: string;
-};
-
-type BadgeStyles = {
-  indicator?: CSSProperties;
-};
+type BadgeSlot = 'indicator';
+type BadgeClasses = SemanticSlotClasses<BadgeSlot>;
+type BadgeStyles = SemanticSlotStyles<BadgeSlot>;
 
 type BadgeContentIndicator = Exclude<ReactNode, boolean | null | undefined>;
 
-type BadgeSharedProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'> & {
+interface BadgeSharedProps
+  extends
+    NativeElementProps<'span', 'children'>,
+    SemanticStyleProps<BadgeSlot> {
   children?: ReactNode;
-  classes?: BadgeClasses;
   max?: number;
   offset?: readonly [horizontal: number, vertical: number];
-  styles?: BadgeStyles;
-};
+}
 
 type BadgeDotProps = BadgeSharedProps & {
   indicator: true;
@@ -55,70 +52,64 @@ const getDisplayIndicator = (indicator: BadgeContentIndicator, max: number) => {
     : indicator;
 };
 
-const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  (
-    {
-      children,
-      className,
-      classes,
-      indicator,
-      label,
-      max = 99,
-      offset = [0, 0],
-      style,
-      styles,
-      ...props
-    },
-    ref
-  ) => {
-    const hasAnchor = Children.count(children) > 0;
-    const visible =
-      indicator !== false && indicator !== null && indicator !== undefined;
-    const dot = indicator === true;
-    const horizontalOffset = normalizeFiniteNumber(offset[0]);
-    const verticalOffset = normalizeFiniteNumber(offset[1]);
+const Badge = ({
+  children,
+  className,
+  classes,
+  indicator,
+  label,
+  max = 99,
+  offset = [0, 0],
+  style,
+  styles,
+  ...props
+}: BadgeProps) => {
+  const hasAnchor = Children.count(children) > 0;
+  const visible =
+    indicator !== false && indicator !== null && indicator !== undefined;
+  const dot = indicator === true;
+  const horizontalOffset = normalizeFiniteNumber(offset[0]);
+  const verticalOffset = normalizeFiniteNumber(offset[1]);
 
-    return (
-      <span
-        {...props}
-        ref={ref}
-        className={cn(
-          'inline-flex align-middle',
-          hasAnchor && 'relative',
-          className
-        )}
-        data-slot="badge"
-        style={style}
-      >
-        {children}
-        {visible ? (
-          <sup
-            aria-label={label}
-            className={cn(
-              'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border border-transparent bg-destructive px-1.5 text-[11px] leading-none font-semibold text-white whitespace-nowrap tabular-nums ring-2 ring-background dark:bg-destructive',
-              dot && 'size-2.5 min-w-0 p-0',
-              hasAnchor &&
-                'absolute top-0 end-0 z-10 translate-x-[calc(50%+var(--badge-offset-x))] translate-y-[calc(-50%+var(--badge-offset-y))] rtl:translate-x-[calc(-50%-var(--badge-offset-x))]',
-              classes?.indicator
-            )}
-            data-slot="badge-indicator"
-            style={
-              {
-                '--badge-offset-x': `${horizontalOffset}px`,
-                '--badge-offset-y': `${verticalOffset}px`,
-                ...styles?.indicator,
-              } as CSSProperties
-            }
-          >
-            {dot
-              ? null
-              : getDisplayIndicator(indicator as BadgeContentIndicator, max)}
-          </sup>
-        ) : null}
-      </span>
-    );
-  }
-);
+  return (
+    <span
+      {...props}
+      className={cn(
+        'inline-flex align-middle',
+        hasAnchor && 'relative',
+        className
+      )}
+      data-slot="badge"
+      style={style}
+    >
+      {children}
+      {visible ? (
+        <sup
+          aria-label={label}
+          className={cn(
+            'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border border-transparent bg-destructive px-1.5 text-[11px] leading-none font-semibold text-white whitespace-nowrap tabular-nums ring-2 ring-background dark:bg-destructive',
+            dot && 'size-2.5 min-w-0 p-0',
+            hasAnchor &&
+              'absolute top-0 end-0 z-10 translate-x-[calc(50%+var(--badge-offset-x))] translate-y-[calc(-50%+var(--badge-offset-y))] rtl:translate-x-[calc(-50%-var(--badge-offset-x))]',
+            classes?.indicator
+          )}
+          data-slot="badge-indicator"
+          style={
+            {
+              '--badge-offset-x': `${horizontalOffset}px`,
+              '--badge-offset-y': `${verticalOffset}px`,
+              ...styles?.indicator,
+            } as CSSProperties
+          }
+        >
+          {dot
+            ? null
+            : getDisplayIndicator(indicator as BadgeContentIndicator, max)}
+        </sup>
+      ) : null}
+    </span>
+  );
+};
 
 Badge.displayName = 'Badge';
 

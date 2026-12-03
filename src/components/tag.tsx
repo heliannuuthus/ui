@@ -1,14 +1,14 @@
 import { cva } from 'class-variance-authority';
-import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 
 import { cn } from '../lib/utils';
+import type { NativeElementProps } from '../types/props';
 import { useComponentDefaults } from './provider';
 
 type TagType = 'default' | 'primary' | 'info' | 'success' | 'warning' | 'error';
 
-type TagProps = ComponentPropsWithoutRef<'span'> & {
+interface TagProps extends NativeElementProps<'span'> {
   type?: TagType;
-};
+}
 
 type TagProviderDefaults = Pick<TagProps, 'type'>;
 
@@ -31,20 +31,19 @@ const tagVariants = cva(
   }
 );
 
-const Tag = forwardRef<HTMLSpanElement, TagProps>((tagProps, ref) => {
+const Tag = (tagProps: TagProps) => {
   const defaults = useComponentDefaults('Tag');
   const { className, type = defaults.type ?? 'default', ...props } = tagProps;
 
   return (
     <span
       {...props}
-      ref={ref}
       className={cn(tagVariants({ type }), className)}
       data-slot="tag"
       data-type={type}
     />
   );
-});
+};
 
 Tag.displayName = 'Tag';
 

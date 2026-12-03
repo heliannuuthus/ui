@@ -1,13 +1,9 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
-import {
-  forwardRef,
-  type AnchorHTMLAttributes,
-  type ButtonHTMLAttributes,
-  type ForwardedRef,
-} from 'react';
+import type * as React from 'react';
 
 import { cn } from '../lib/utils';
+import type { DisabledProps, NativeElementProps } from '../types/props';
 import { useComponentDefaults } from './provider';
 import { Stack, type StackCompactProps } from './stack';
 
@@ -79,8 +75,8 @@ type ButtonStyleProps = VariantProps<typeof buttonVariants> & {
 type AnchorOnlyProps = {
   [
     Key in Exclude<
-      keyof AnchorHTMLAttributes<HTMLAnchorElement>,
-      keyof ButtonHTMLAttributes<HTMLButtonElement>
+      keyof React.ComponentProps<'a'>,
+      keyof React.ComponentProps<'button'>
     >
   ]?: never;
 };
@@ -89,28 +85,22 @@ type NativeButtonOnlyProps = Omit<
   {
     [
       Key in Exclude<
-        keyof ButtonHTMLAttributes<HTMLButtonElement>,
-        keyof AnchorHTMLAttributes<HTMLAnchorElement>
+        keyof React.ComponentProps<'button'>,
+        keyof React.ComponentProps<'a'>
       >
     ]?: never;
   },
   'disabled'
 >;
 
-type ButtonNativeProps = Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
-  'color'
-> &
+type ButtonNativeProps = NativeElementProps<'button', 'color'> &
   ButtonStyleProps & {
     href?: never;
   } & AnchorOnlyProps;
 
-type ButtonLinkProps = Omit<
-  AnchorHTMLAttributes<HTMLAnchorElement>,
-  'color' | 'href'
-> &
-  ButtonStyleProps & {
-    disabled?: boolean;
+type ButtonLinkProps = NativeElementProps<'a', 'color' | 'href'> &
+  ButtonStyleProps &
+  DisabledProps & {
     href: string;
   } & NativeButtonOnlyProps;
 
@@ -119,7 +109,7 @@ type ButtonProviderDefaults = Pick<ButtonProps, 'block' | 'size' | 'variant'>;
 type ButtonRef = HTMLAnchorElement | HTMLButtonElement;
 type ButtonGroupProps = StackCompactProps;
 
-const ButtonRender = (props: ButtonProps, ref: ForwardedRef<ButtonRef>) => {
+const ButtonRoot = (props: ButtonProps) => {
   const defaults = useComponentDefaults('Button');
 
   if (props.href !== undefined) {
@@ -139,7 +129,6 @@ const ButtonRender = (props: ButtonProps, ref: ForwardedRef<ButtonRef>) => {
     return (
       <a
         {...linkProps}
-        ref={ref as ForwardedRef<HTMLAnchorElement>}
         data-disabled={disabled ? '' : undefined}
         data-size={size}
         data-slot="button"
@@ -177,7 +166,6 @@ const ButtonRender = (props: ButtonProps, ref: ForwardedRef<ButtonRef>) => {
   return (
     <ButtonPrimitive
       {...buttonProps}
-      ref={ref as ForwardedRef<HTMLButtonElement>}
       data-slot="button"
       data-size={size}
       data-variant={variant}
@@ -189,8 +177,6 @@ const ButtonRender = (props: ButtonProps, ref: ForwardedRef<ButtonRef>) => {
     />
   );
 };
-
-const ButtonRoot = forwardRef<ButtonRef, ButtonProps>(ButtonRender);
 
 ButtonRoot.displayName = 'Button';
 

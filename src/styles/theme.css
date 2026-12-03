@@ -1,7 +1,7 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
+@import './variants.css';
 
 @custom-variant dark (&:is(.dark *));
 

@@ -22,7 +22,7 @@ type CommandGroup = {
 };
 
 type CommandInputProps = Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
+  React.ComponentProps<'input'>,
   'children' | 'defaultValue' | 'onChange' | 'value'
 > & {
   onChange?: (value: string) => void;

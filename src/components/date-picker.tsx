@@ -1,6 +1,4 @@
 import * as React from 'react';
-import { format, type Locale } from 'date-fns';
-import { enUS, zhCN } from 'date-fns/locale';
 import {
   CalendarClockIcon,
   CalendarIcon,
@@ -12,7 +10,11 @@ import type { DateRange as DayPickerRange } from 'react-day-picker';
 import { cn } from '../lib/utils';
 import { useIsMobile } from '../hooks/use-mobile';
 import { Button } from './button';
-import { Calendar } from './calendar';
+import {
+  Calendar,
+  type CalendarClasses,
+  type CalendarProps,
+} from './internal/calendar';
 import { Input } from './input';
 import {
   FormControlBoundary,
@@ -21,11 +23,29 @@ import {
   useMergedRefs,
   useFormControl,
 } from './internal/form-control';
+import {
+  PickerRoot,
+  calendarRange,
+  dateLabel,
+  formattingLocale,
+  localeData,
+  pickerRange,
+  rangeLabel,
+  timeValue,
+  withTime,
+  withTimeValue,
+  type PickerLocale,
+  type PickerRangeValue,
+} from './internal/date-picker-shared';
+import {
+  TimePicker,
+  TimeRangePicker,
+  type TimePickerProps,
+  type TimeRangePickerClasses,
+  type TimeRangePickerProps,
+  type TimeRangePickerStyles,
+} from './internal/time-picker';
 import { Popover } from './popover';
-
-type PickerLocale = 'en' | 'zh';
-type PickerRangeValue<Value> = readonly [Value | undefined, Value | undefined];
-
 type DatePickerClasses = {
   calendar?: string;
   trigger?: string;
@@ -43,17 +63,7 @@ type DateTimePickerStyles = {
   [Slot in keyof DateTimePickerClasses]?: React.CSSProperties;
 };
 
-type TimeRangePickerClasses = {
-  end?: string;
-  separator?: string;
-  start?: string;
-};
-
-type TimeRangePickerStyles = {
-  [Slot in keyof TimeRangePickerClasses]?: React.CSSProperties;
-};
-
-type CalendarProps = Omit<
+type PickerCalendarProps = Omit<
   React.ComponentProps<typeof Calendar>,
   'className' | 'mode' | 'onSelect' | 'selected' | 'style'
 >;
@@ -64,7 +74,7 @@ type PickerButtonProps = Pick<
 >;
 
 type DatePickerProps = PickerButtonProps & {
-  calendar?: CalendarProps;
+  calendar?: PickerCalendarProps;
   className?: string;
   classes?: DatePickerClasses;
   defaultValue?: Date;
@@ -103,108 +113,6 @@ type DateTimeRangePickerProps = Omit<
   minuteStep?: number;
   styles?: DateTimePickerStyles;
 };
-
-type TimeInputProps = Pick<
-  React.ComponentProps<'input'>,
-  | 'aria-describedby'
-  | 'aria-invalid'
-  | 'aria-label'
-  | 'autoComplete'
-  | 'disabled'
-  | 'id'
-  | 'max'
-  | 'min'
-  | 'name'
-  | 'onBlur'
-  | 'required'
->;
-
-type TimePickerProps = TimeInputProps & {
-  className?: string;
-  defaultValue?: string;
-  ref?: React.Ref<HTMLInputElement>;
-  minuteStep?: number;
-  onChange?: (time: string | undefined) => void;
-  style?: React.CSSProperties;
-  value?: string;
-};
-
-type TimeRangePickerProps = Omit<
-  TimePickerProps,
-  'defaultValue' | 'onChange' | 'placeholder' | 'ref' | 'value'
-> & {
-  classes?: TimeRangePickerClasses;
-  defaultValue?: PickerRangeValue<string>;
-  labels?: readonly [string, string];
-  inputRef?: React.Ref<HTMLInputElement>;
-  onChange?: (range: PickerRangeValue<string> | undefined) => void;
-  styles?: TimeRangePickerStyles;
-  value?: PickerRangeValue<string>;
-};
-
-const localeData = (locale: PickerLocale) => (locale === 'en' ? enUS : zhCN);
-
-const formattingLocale = (locale: Partial<Locale>, fallback: Locale) =>
-  locale.formatLong && locale.localize ? (locale as Locale) : fallback;
-
-const calendarRange = (
-  value: PickerRangeValue<Date> | undefined
-): DayPickerRange | undefined =>
-  value ? { from: value[0], to: value[1] } : undefined;
-
-const pickerRange = (
-  value: DayPickerRange | undefined
-): PickerRangeValue<Date> | undefined =>
-  value ? [value.from, value.to] : undefined;
-
-const timeValue = (date: Date | undefined) =>
-  date ? format(date, 'HH:mm') : '';
-
-const withTime = (date: Date, source: Date | undefined) => {
-  const next = new Date(date);
-
-  next.setHours(source?.getHours() ?? 0, source?.getMinutes() ?? 0, 0, 0);
-
-  return next;
-};
-
-const withTimeValue = (date: Date | undefined, value: string) => {
-  const next = date ? new Date(date) : new Date();
-
-  const [hours = 0, minutes = 0] = value.split(':').map(Number);
-
-  next.setHours(hours, minutes, 0, 0);
-
-  return next;
-};
-
-const dateLabel = (
-  value: Date | undefined,
-  pattern: string,
-  locale: Locale,
-  placeholder: string
-) => (value ? format(value, pattern, { locale }) : placeholder);
-
-const rangeLabel = (
-  value: PickerRangeValue<Date> | undefined,
-  pattern: string,
-  locale: Locale,
-  placeholder: string
-) => {
-  if (!value?.[0]) return placeholder;
-  const start = format(value[0], pattern, { locale });
-
-  const end = value[1] ? format(value[1], pattern, { locale }) : '…';
-  return `${start} – ${end}`;
-};
-
-const PickerRoot = ({ className, ...props }: React.ComponentProps<'div'>) => (
-  <div
-    data-slot="picker"
-    className={cn('inline-flex max-w-full', className)}
-    {...props}
-  />
-);
 
 const DatePicker = ({
   display = 'popover',
@@ -801,214 +709,6 @@ const DateTimeRangePicker = ({
   );
 };
 
-const TimePicker = ({
-  value,
-  defaultValue,
-  onChange,
-  ref,
-  minuteStep = 1,
-  disabled,
-  required,
-  id,
-  name,
-  onBlur,
-  className,
-  'aria-describedby': ariaDescribedBy,
-  'aria-invalid': ariaInvalid,
-  ...props
-}: TimePickerProps) => {
-  const formControl = useFormControl<string | undefined>();
-
-  const controlRef = useMergedRefs(
-    ref,
-    formControl?.ref as React.Ref<HTMLInputElement> | undefined
-  );
-
-  const [uncontrolledValue, setUncontrolledValue] =
-    React.useState(defaultValue);
-
-  const selectedValue = formControl
-    ? formControl.value
-    : value === undefined
-      ? uncontrolledValue
-      : value;
-  const handleChange = (nextValue: string | undefined) => {
-    if (!formControl && value === undefined) setUncontrolledValue(nextValue);
-
-    onChange?.(nextValue);
-
-    formControl?.onChange(nextValue);
-  };
-
-  return (
-    <FormControlBoundary>
-      <Input
-        {...props}
-        aria-describedby={mergeIds(
-          ariaDescribedBy,
-          formControl?.descriptionId,
-          formControl?.messageId
-        )}
-        aria-invalid={ariaInvalid ?? formControl?.invalid}
-        className={cn('w-44', className)}
-        disabled={disabled || formControl?.disabled}
-        id={id ?? formControl?.controlId}
-        name={formControl?.name ?? name}
-        onBlur={(event) => {
-          onBlur?.(event);
-
-          formControl?.onBlur();
-        }}
-        onInput={(event) =>
-          handleChange(event.currentTarget.value || undefined)
-        }
-        prefix={<ClockIcon />}
-        ref={controlRef}
-        required={required || formControl?.required}
-        step={minuteStep * 60}
-        type="time"
-        value={selectedValue ?? ''}
-      />
-    </FormControlBoundary>
-  );
-};
-
-const TimeRangePicker = ({
-  value,
-  defaultValue,
-  onChange,
-  labels,
-  inputRef,
-  minuteStep = 1,
-  disabled,
-  required,
-  id,
-  name,
-  onBlur,
-  className,
-  style,
-  classes,
-  styles,
-  'aria-describedby': ariaDescribedBy,
-  'aria-invalid': ariaInvalid,
-  'aria-label': ariaLabel,
-  ...props
-}: TimeRangePickerProps) => {
-  const formControl = useFormControl<PickerRangeValue<string> | undefined>();
-
-  const startRef = useMergedRefs(
-    inputRef,
-    formControl?.ref as React.Ref<HTMLInputElement> | undefined
-  );
-
-  const [uncontrolledValue, setUncontrolledValue] =
-    React.useState(defaultValue);
-
-  const selectedValue = formControl
-    ? formControl.value
-    : value === undefined
-      ? uncontrolledValue
-      : value;
-  const setValue = (nextValue: PickerRangeValue<string>) => {
-    const normalized = nextValue[0] || nextValue[1] ? nextValue : undefined;
-    if (!formControl && value === undefined) setUncontrolledValue(normalized);
-
-    onChange?.(normalized);
-
-    formControl?.onChange(normalized);
-  };
-  const isDisabled = disabled || formControl?.disabled;
-  const resolvedLabels = labels ?? ['Start time', 'End time'];
-  const describedBy = mergeIds(
-    ariaDescribedBy,
-    formControl?.descriptionId,
-    formControl?.messageId
-  );
-
-  return (
-    <PickerRoot
-      aria-label={ariaLabel}
-      className={cn(
-        'items-center gap-2 rounded-3xl border border-input bg-background px-3 transition-[color,box-shadow,border-color] has-focus-visible:border-primary has-focus-visible:ring-3 has-focus-visible:ring-primary/20',
-        isDisabled && 'cursor-not-allowed bg-muted/50 opacity-60',
-        className
-      )}
-      role="group"
-      style={style}
-    >
-      <FormControlBoundary>
-        <input
-          {...props}
-          aria-describedby={describedBy}
-          aria-invalid={ariaInvalid ?? formControl?.invalid}
-          aria-label={resolvedLabels[0]}
-          className={cn(
-            'h-9 min-w-0 flex-1 bg-transparent text-sm outline-none disabled:cursor-not-allowed',
-            classes?.start
-          )}
-          disabled={isDisabled}
-          id={id ?? formControl?.controlId}
-          name={name ? `${name}-start` : formControl?.name}
-          onBlur={(event) => {
-            onBlur?.(event);
-
-            formControl?.onBlur();
-          }}
-          onInput={(event) =>
-            setValue([
-              event.currentTarget.value || undefined,
-              selectedValue?.[1],
-            ])
-          }
-          ref={startRef}
-          required={required || formControl?.required}
-          step={minuteStep * 60}
-          style={styles?.start}
-          type="time"
-          value={selectedValue?.[0] ?? ''}
-        />
-        <MoveRightIcon
-          aria-hidden="true"
-          className={cn(
-            'size-4 shrink-0 text-muted-foreground',
-            classes?.separator
-          )}
-          style={styles?.separator}
-        />
-        <input
-          {...props}
-          aria-describedby={describedBy}
-          aria-invalid={ariaInvalid ?? formControl?.invalid}
-          aria-label={resolvedLabels[1]}
-          className={cn(
-            'h-9 min-w-0 flex-1 bg-transparent text-sm outline-none disabled:cursor-not-allowed',
-            classes?.end
-          )}
-          disabled={isDisabled}
-          id={id ? `${id}-end` : undefined}
-          name={name ? `${name}-end` : undefined}
-          onBlur={(event) => {
-            onBlur?.(event);
-
-            formControl?.onBlur();
-          }}
-          onInput={(event) =>
-            setValue([
-              selectedValue?.[0],
-              event.currentTarget.value || undefined,
-            ])
-          }
-          required={required || formControl?.required}
-          step={minuteStep * 60}
-          style={styles?.end}
-          type="time"
-          value={selectedValue?.[1] ?? ''}
-        />
-      </FormControlBoundary>
-    </PickerRoot>
-  );
-};
-
 registerFormControl(DatePicker);
 
 registerFormControl(DateRangePicker);
@@ -1017,10 +717,6 @@ registerFormControl(DateTimePicker);
 
 registerFormControl(DateTimeRangePicker);
 
-registerFormControl(TimePicker);
-
-registerFormControl(TimeRangePicker);
-
 export {
   DatePicker,
   DateRangePicker,
@@ -1028,6 +724,8 @@ export {
   DateTimeRangePicker,
   TimePicker,
   TimeRangePicker,
+  type CalendarClasses,
+  type CalendarProps,
   type DatePickerClasses,
   type DatePickerProps,
   type DatePickerStyles,
