@@ -5,7 +5,8 @@ import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
 
 import { cn } from '../lib/utils';
 import { Button } from './button';
-import type { OpenStateProps, PortalContainer } from './internal/public-types';
+import type { OpenStateProps } from '../types/props';
+import type { PortalContainer } from './internal/public-types';
 import { XIcon } from 'lucide-react';
 
 type DrawerSide = 'top' | 'right' | 'bottom' | 'left';

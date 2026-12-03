@@ -3,15 +3,19 @@ import { Accordion as AccordionPrimitive } from '@base-ui/react/accordion';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
 import { cn } from '../lib/utils';
+import type {
+  ControlledValueProps,
+  DisabledProps,
+  NativeElementProps,
+} from '../types/props';
 
 type AccordionIndicatorPosition = 'start' | 'end';
 
-type AccordionItem = {
+interface AccordionItem extends DisabledProps {
   content: React.ReactNode;
-  disabled?: boolean;
   title: React.ReactNode;
   value: string;
-};
+}
 
 type AccordionPresenceProps =
   | {
@@ -23,35 +27,32 @@ type AccordionPresenceProps =
       keepMounted?: boolean;
     };
 
-type AccordionRootProps = Omit<
-  React.ComponentProps<'div'>,
-  'children' | 'defaultValue' | 'onChange'
-> & {
-  defaultValue?: string[];
-  disabled?: boolean;
+interface AccordionRootProps
+  extends
+    NativeElementProps<'div', 'children' | 'defaultValue' | 'onChange'>,
+    DisabledProps,
+    ControlledValueProps<string[]> {
   indicator?: React.ReactElement<AccordionIndicatorProps> | null;
   items: readonly AccordionItem[];
   multiple?: boolean;
-  onChange?: (value: string[]) => void;
-  value?: string[];
-};
+}
 
 type AccordionProps = AccordionRootProps & AccordionPresenceProps;
 
-type AccordionIndicatorState = {
+interface AccordionIndicatorState {
   disabled: boolean;
   open: boolean;
   value: string;
-};
+}
 
-type AccordionIndicatorProps = Omit<
-  React.ComponentProps<'span'>,
+interface AccordionIndicatorProps extends NativeElementProps<
+  'span',
   'children'
-> & {
+> {
   children?:
     React.ReactNode | ((state: AccordionIndicatorState) => React.ReactNode);
   position?: AccordionIndicatorPosition;
-};
+}
 
 const AccordionIndicatorContext = React.createContext<
   AccordionIndicatorState | undefined

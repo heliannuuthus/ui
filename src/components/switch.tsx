@@ -8,23 +8,25 @@ import {
   useMergedRefs,
   useFormControl,
 } from './internal/form-control';
+import type {
+  ControlledCheckedProps,
+  DisabledProps,
+  NativeElementProps,
+} from '../types/props';
 
-type SwitchProps = Omit<
-  React.ComponentProps<'span'>,
-  'defaultChecked' | 'onChange'
-> & {
-  checked?: boolean;
-  defaultChecked?: boolean;
-  disabled?: boolean;
+interface SwitchProps
+  extends
+    NativeElementProps<'span', 'defaultChecked' | 'onChange'>,
+    DisabledProps,
+    ControlledCheckedProps {
   form?: string;
   inputRef?: React.Ref<HTMLInputElement>;
   name?: string;
-  onChange?: (checked: boolean) => void;
   readOnly?: boolean;
   required?: boolean;
   uncheckedValue?: string;
   value?: string;
-};
+}
 
 const Switch = ({
   checked,

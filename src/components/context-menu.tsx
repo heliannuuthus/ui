@@ -5,7 +5,7 @@ import { ContextMenu as ContextMenuPrimitive } from '@base-ui/react/context-menu
 
 import { cn } from '../lib/utils';
 import type { DropdownMenuEntry } from './dropdown-menu';
-import type { OpenStateProps } from './internal/public-types';
+import type { OpenStateProps } from '../types/props';
 import { ChevronRightIcon, CheckIcon } from 'lucide-react';
 
 const ContextMenuRoot = ({ ...props }: ContextMenuPrimitive.Root.Props) => {

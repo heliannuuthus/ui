@@ -4,7 +4,7 @@ import { XIcon } from 'lucide-react';
 
 import { cn } from '../lib/utils';
 import { Button } from './button';
-import type { OpenStateProps } from './internal/public-types';
+import type { OpenStateProps } from '../types/props';
 
 type DialogClasses = {
   content?: string;

@@ -4,11 +4,8 @@ import { PreviewCard as PreviewCardPrimitive } from '@base-ui/react/preview-card
 import { useRender } from '@base-ui/react/use-render';
 
 import { cn } from '../lib/utils';
-import type {
-  OpenStateProps,
-  PopupAlign,
-  PopupSide,
-} from './internal/public-types';
+import type { OpenStateProps } from '../types/props';
+import type { PopupAlign, PopupSide } from './internal/public-types';
 
 type PopoverMode = 'click' | 'hover';
 
