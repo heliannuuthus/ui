@@ -1,14 +1,8 @@
 import type * as React from 'react';
 
-type OpenStateProps = {
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  open?: boolean;
-};
-
-type DataAttributes = {
+interface DataAttributes {
   [key: `data-${string}`]: boolean | number | string | undefined;
-};
+}
 
 type PopupAlign = 'center' | 'end' | 'start';
 type PopupSide =
@@ -16,10 +10,4 @@ type PopupSide =
 
 type PortalContainer = HTMLElement | null | React.RefObject<HTMLElement | null>;
 
-export type {
-  DataAttributes,
-  OpenStateProps,
-  PopupAlign,
-  PopupSide,
-  PortalContainer,
-};
+export type { DataAttributes, PopupAlign, PopupSide, PortalContainer };

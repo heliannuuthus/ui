@@ -10,61 +10,58 @@ import {
   useMergedRefs,
   useFormControl,
 } from './internal/form-control';
+import type {
+  ControlledValueProps,
+  DisabledProps,
+  NativeElementProps,
+  OrientationProps,
+  SemanticSlotClasses,
+  SemanticSlotStyles,
+  SemanticStyleProps,
+} from '../types/props';
 
 type RadioLength = number | string;
 type RadioGap =
   RadioLength | readonly [columnGap: RadioLength, rowGap: RadioLength];
+type RadioSlot = 'control' | 'label';
 
-type RadioClasses = {
-  control?: string;
-  label?: string;
-};
+type RadioClasses = SemanticSlotClasses<RadioSlot>;
+type RadioStyles = SemanticSlotStyles<RadioSlot>;
 
-type RadioStyles = {
-  [Slot in keyof RadioClasses]?: React.CSSProperties;
-};
-
-type RadioProps<Value = string> = Omit<
-  React.ComponentProps<'label'>,
-  'children' | 'onChange' | 'value'
-> & {
+interface RadioProps<Value = string>
+  extends
+    NativeElementProps<'label', 'children' | 'onChange'>,
+    DisabledProps,
+    SemanticStyleProps<RadioSlot> {
   children?: React.ReactNode;
-  className?: string;
-  classes?: RadioClasses;
-  disabled?: boolean;
   inputRef?: React.Ref<HTMLInputElement>;
   readOnly?: boolean;
   required?: boolean;
-  styles?: RadioStyles;
   value: Value;
-};
+}
 
-type RadioOption<Value = string> = {
+interface RadioOption<Value = string> extends DisabledProps {
   className?: string;
-  disabled?: boolean;
   label: React.ReactNode;
   value: Value;
-};
+}
 
-type RadioGroupProps<Value = string> = Omit<
-  React.ComponentProps<'div'>,
-  'children' | 'defaultValue' | 'onChange'
-> & {
+interface RadioGroupProps<Value = string>
+  extends
+    NativeElementProps<'div', 'children' | 'defaultValue' | 'onChange'>,
+    DisabledProps,
+    OrientationProps,
+    ControlledValueProps<Value> {
   columns?: number;
-  defaultValue?: Value;
-  disabled?: boolean;
   form?: string;
   gap?: RadioGap;
   inputRef?: React.Ref<HTMLInputElement>;
   minColumnWidth?: RadioLength;
   name?: string;
-  onChange?: (value: Value) => void;
   options: readonly RadioOption<Value>[];
-  orientation?: 'horizontal' | 'vertical';
   readOnly?: boolean;
   required?: boolean;
-  value?: Value;
-};
+}
 
 const toCssLength = (value: RadioLength) => {
   return typeof value === 'number' ? `${value}px` : value;

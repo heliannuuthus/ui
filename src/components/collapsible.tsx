@@ -5,7 +5,14 @@ import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 
 import { cn } from '../lib/utils';
 import { buttonVariants, type ButtonNativeProps } from './button';
-import type { OpenStateProps } from './internal/public-types';
+import type {
+  DisabledProps,
+  NativeElementProps,
+  OpenStateProps,
+  SemanticSlotClasses,
+  SemanticSlotStyles,
+  SemanticStyleProps,
+} from '../types/props';
 import { useComponentDefaults } from './provider';
 
 type CollapsibleTriggerConfig = Omit<
@@ -22,29 +29,21 @@ type CollapsibleProviderDefaults = Pick<
   'size' | 'variant'
 >;
 
-type CollapsibleClasses = {
-  content?: string;
-  header?: string;
-};
+type CollapsibleSlot = 'content' | 'header';
+type CollapsibleClasses = SemanticSlotClasses<CollapsibleSlot>;
+type CollapsibleStyles = SemanticSlotStyles<CollapsibleSlot>;
 
-type CollapsibleStyles = {
-  content?: React.CSSProperties;
-  header?: React.CSSProperties;
-};
-
-type CollapsibleProps = Omit<
-  React.ComponentProps<'div'>,
-  'children' | 'content'
-> &
-  OpenStateProps & {
-    classes?: CollapsibleClasses;
-    content: React.ReactNode;
-    disabled?: boolean;
-    footer?: React.ReactNode;
-    header?: React.ReactNode;
-    styles?: CollapsibleStyles;
-    trigger?: CollapsibleTriggerConfig | null;
-  };
+interface CollapsibleProps
+  extends
+    NativeElementProps<'div', 'children' | 'content'>,
+    DisabledProps,
+    OpenStateProps,
+    SemanticStyleProps<CollapsibleSlot> {
+  content: React.ReactNode;
+  footer?: React.ReactNode;
+  header?: React.ReactNode;
+  trigger?: CollapsibleTriggerConfig | null;
+}
 
 const Collapsible = ({
   className,

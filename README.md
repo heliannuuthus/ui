@@ -92,6 +92,9 @@ Source: `src/components/sonner.tsx:21`.
 
 - [`docs/form-integration.md`](docs/form-integration.md) defines the unified
   Form integration contract, control compatibility matrix and engine boundary.
+- [`docs/prop-types.md`](docs/prop-types.md) records the repeated-prop audit,
+  reusable prop capability types (`src/types/props.ts`), and `interface` /
+  `type` / `class` conventions.
 
 ## CI/CD
 

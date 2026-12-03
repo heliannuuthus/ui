@@ -12,52 +12,52 @@ import {
   useMergedRefs,
   useFormControl,
 } from './internal/form-control';
+import type {
+  ControlledValueProps,
+  DisabledProps,
+  NativeElementProps,
+  OrientationProps,
+  SemanticSlotClasses,
+  SemanticSlotStyles,
+  SemanticStyleProps,
+} from '../types/props';
 import { useComponentDefaults } from './provider';
 
 type SegmentedValue = string | number;
 type SegmentedSize = 'sm' | 'md' | 'lg';
+type SegmentedSlot = 'indicator' | 'item' | 'label';
 
-type SegmentedOption<Value extends SegmentedValue = string> = {
+interface SegmentedOption<
+  Value extends SegmentedValue = string,
+> extends DisabledProps {
   'aria-label'?: string;
   className?: string;
-  disabled?: boolean;
   icon?: React.ReactNode;
   label: React.ReactNode;
   style?: React.CSSProperties;
   title?: string;
   value: Value;
-};
+}
 
-type SegmentedClasses = {
-  indicator?: string;
-  item?: string;
-  label?: string;
-};
+type SegmentedClasses = SemanticSlotClasses<SegmentedSlot>;
+type SegmentedStyles = SemanticSlotStyles<SegmentedSlot>;
 
-type SegmentedStyles = {
-  [Slot in keyof SegmentedClasses]?: React.CSSProperties;
-};
-
-type SegmentedProps<Value extends SegmentedValue = string> = Omit<
-  React.ComponentProps<'div'>,
-  'children' | 'defaultValue' | 'onChange'
-> & {
+interface SegmentedProps<Value extends SegmentedValue = string>
+  extends
+    NativeElementProps<'div', 'children' | 'defaultValue' | 'onChange'>,
+    DisabledProps,
+    OrientationProps,
+    ControlledValueProps<Value | null, Value, Value>,
+    SemanticStyleProps<SegmentedSlot> {
   block?: boolean;
-  classes?: SegmentedClasses;
-  defaultValue?: Value;
-  disabled?: boolean;
   form?: string;
   inputRef?: React.Ref<HTMLInputElement>;
   name?: string;
-  onChange?: (value: Value) => void;
   options: readonly (Value | SegmentedOption<Value>)[];
-  orientation?: 'horizontal' | 'vertical';
   readOnly?: boolean;
   required?: boolean;
   size?: SegmentedSize;
-  styles?: SegmentedStyles;
-  value?: Value | null;
-};
+}
 
 type SegmentedProviderDefaults = Pick<SegmentedProps, 'block' | 'size'>;
 

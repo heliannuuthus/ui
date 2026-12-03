@@ -5,7 +5,7 @@ import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog
 
 import { cn } from '../lib/utils';
 import { Button } from './button';
-import type { OpenStateProps } from './internal/public-types';
+import type { OpenStateProps } from '../types/props';
 import { useComponentDefaults } from './provider';
 
 type AlertDialogClasses = {

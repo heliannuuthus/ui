@@ -474,3 +474,16 @@ export {
 export { useIsMobile } from './hooks/use-mobile';
 export { cn } from './lib/utils';
 export type { CalendarClasses, CalendarProps } from './components/calendar';
+export type {
+  ControlledCheckedProps,
+  ControlledValueProps,
+  DisabledProps,
+  NativeElementProps,
+  OpenStateProps,
+  Orientation,
+  OrientationProps,
+  SemanticSlotClasses,
+  SemanticSlotKey,
+  SemanticSlotStyles,
+  SemanticStyleProps,
+} from './types/props';

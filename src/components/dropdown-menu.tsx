@@ -2,11 +2,8 @@ import * as React from 'react';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 
 import { cn } from '../lib/utils';
-import type {
-  OpenStateProps,
-  PopupAlign,
-  PopupSide,
-} from './internal/public-types';
+import type { OpenStateProps } from '../types/props';
+import type { PopupAlign, PopupSide } from './internal/public-types';
 import { useComponentDefaults } from './provider';
 import { ChevronRightIcon, CheckIcon } from 'lucide-react';
 
