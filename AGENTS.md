@@ -20,7 +20,7 @@
 - Build documentation chrome and examples with public `@heliannuuthus/ui` components. Keep native elements for document semantics, routing, and content structure; do not create a parallel docs-only primitive set.
 - Write component documentation directly in bilingual MDX. Do not add a parallel route registry or centralized page shell.
 - This repository is the workspace's single source of truth for domain-neutral frontend primitives. Consumers must extend this library instead of creating parallel primitives in product repositories.
-- Preserve accessible Radix semantics, keyboard interaction, focus visibility, disabled states, and narrow layouts.
+- Preserve accessible Base UI semantics, keyboard interaction, focus visibility, disabled states, and narrow layouts.
 - Keep colors and visual decisions in semantic CSS variables; do not add product-domain state to the package.
 - Route cross-cutting appearance, semantic colors, writing direction and component defaults through the root `Provider`. Do not add standalone theme or direction components, parallel providers, or compatibility aliases. Explicit component props must override Provider defaults.
 - Benchmark public API quality against Ant Design: consistent prop names and defaults, complete TypeScript types, controlled and uncontrolled state where appropriate, ref forwarding, stable events, sizes, variants, composition, and deliberate extension points.

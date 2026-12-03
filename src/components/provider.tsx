@@ -16,7 +16,7 @@ import type { CardProviderDefaults } from './card';
 import type { CheckboxProviderDefaults } from './checkbox';
 import type { CollapsibleProviderDefaults } from './collapsible';
 import type { DropdownMenuProviderDefaults } from './dropdown-menu';
-import type { InputNumberProviderDefaults } from './input-number';
+import type { InputNumberProviderDefaults } from './internal/input-number';
 import type { InputOTPProviderDefaults } from './input';
 import type { ItemProviderDefaults } from './item';
 import type { MarkerProviderDefaults } from './marker';

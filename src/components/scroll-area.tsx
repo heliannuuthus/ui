@@ -2,25 +2,26 @@ import * as React from 'react';
 import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area';
 
 import { cn } from '../lib/utils';
+import type { NativeElementProps } from '../types/props';
 import { useComponentDefaults } from './provider';
 
 type ScrollAreaOrientation = 'vertical' | 'horizontal' | 'both';
 type ScrollAreaScrollbarVisibility = 'auto' | 'always' | 'hidden';
 type ScrollAreaScrollbarSize = 'sm' | 'md' | 'lg' | number;
 
-type ScrollAreaScrollbarConfig = {
+interface ScrollAreaScrollbarConfig {
   size?: ScrollAreaScrollbarSize;
   visibility?: ScrollAreaScrollbarVisibility;
-};
+}
 
-type ScrollAreaProps = React.ComponentPropsWithoutRef<'div'> & {
+interface ScrollAreaProps extends NativeElementProps<'div'> {
   orientation?: ScrollAreaOrientation;
   scrollbar?: ScrollAreaScrollbarConfig;
-};
+}
 
-type ScrollAreaProviderDefaults = {
+interface ScrollAreaProviderDefaults {
   scrollbar?: Pick<ScrollAreaScrollbarConfig, 'size' | 'visibility'>;
-};
+}
 
 const scrollbarSizes = {
   sm: 6,
@@ -55,59 +56,53 @@ const ScrollBar = ({
   );
 };
 
-const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
-  (
-    {
-      children,
-      className,
-      orientation = 'vertical',
-      scrollbar,
-      style,
-      ...props
-    },
-    ref
-  ) => {
-    const defaults = useComponentDefaults('ScrollArea');
-    const resolvedScrollbar = { ...defaults.scrollbar, ...scrollbar };
-    const { size = 'md', visibility = 'auto' } = resolvedScrollbar;
-    const showsScrollbar = visibility !== 'hidden';
+const ScrollArea = ({
+  children,
+  className,
+  orientation = 'vertical',
+  scrollbar,
+  style,
+  ...props
+}: ScrollAreaProps) => {
+  const defaults = useComponentDefaults('ScrollArea');
+  const resolvedScrollbar = { ...defaults.scrollbar, ...scrollbar };
+  const { size = 'md', visibility = 'auto' } = resolvedScrollbar;
+  const showsScrollbar = visibility !== 'hidden';
 
-    return (
-      <ScrollAreaPrimitive.Root
-        {...props}
-        ref={ref}
-        data-slot="scroll-area"
-        data-orientation={orientation}
-        data-scrollbar-visibility={visibility}
-        className={cn('relative', className)}
-        style={
-          {
-            '--scroll-area-scrollbar-size': `${resolveScrollbarSize(size)}px`,
-            ...style,
-          } as React.CSSProperties
-        }
+  return (
+    <ScrollAreaPrimitive.Root
+      {...props}
+      data-slot="scroll-area"
+      data-orientation={orientation}
+      data-scrollbar-visibility={visibility}
+      className={cn('relative', className)}
+      style={
+        {
+          '--scroll-area-scrollbar-size': `${resolveScrollbarSize(size)}px`,
+          ...style,
+        } as React.CSSProperties
+      }
+    >
+      <ScrollAreaPrimitive.Viewport
+        data-slot="scroll-area-viewport"
+        className="size-full rounded-[inherit] outline-none"
       >
-        <ScrollAreaPrimitive.Viewport
-          data-slot="scroll-area-viewport"
-          className="size-full rounded-[inherit] outline-none"
-        >
-          {children}
-        </ScrollAreaPrimitive.Viewport>
-        {showsScrollbar &&
-          (orientation === 'vertical' || orientation === 'both') && (
-            <ScrollBar visibility={visibility} />
-          )}
-        {showsScrollbar &&
-          (orientation === 'horizontal' || orientation === 'both') && (
-            <ScrollBar orientation="horizontal" visibility={visibility} />
-          )}
-        {showsScrollbar && orientation === 'both' && (
-          <ScrollAreaPrimitive.Corner data-slot="scroll-area-corner" />
+        {children}
+      </ScrollAreaPrimitive.Viewport>
+      {showsScrollbar &&
+        (orientation === 'vertical' || orientation === 'both') && (
+          <ScrollBar visibility={visibility} />
         )}
-      </ScrollAreaPrimitive.Root>
-    );
-  }
-);
+      {showsScrollbar &&
+        (orientation === 'horizontal' || orientation === 'both') && (
+          <ScrollBar orientation="horizontal" visibility={visibility} />
+        )}
+      {showsScrollbar && orientation === 'both' && (
+        <ScrollAreaPrimitive.Corner data-slot="scroll-area-corner" />
+      )}
+    </ScrollAreaPrimitive.Root>
+  );
+};
 
 ScrollArea.displayName = 'ScrollArea';
 

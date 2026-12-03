@@ -141,6 +141,8 @@ export {
   DateTimeRangePicker,
   TimePicker,
   TimeRangePicker,
+  type CalendarClasses,
+  type CalendarProps,
   type DatePickerClasses,
   type DatePickerProps,
   type DatePickerStyles,
@@ -473,7 +475,6 @@ export {
 } from './components/typography';
 export { useIsMobile } from './hooks/use-mobile';
 export { cn } from './lib/utils';
-export type { CalendarClasses, CalendarProps } from './components/calendar';
 export type {
   ControlledCheckedProps,
   ControlledValueProps,

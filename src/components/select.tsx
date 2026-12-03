@@ -85,12 +85,11 @@ const SelectClear = ({
 };
 
 type SelectTriggerProps = Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
+  React.ComponentProps<'input'>,
   'children' | 'className'
 > & {
   children?: React.ReactNode;
   className?: string;
-  ref?: React.Ref<HTMLInputElement>;
   clearable?: boolean;
   showTrigger?: boolean;
 };
@@ -278,7 +277,7 @@ type SelectStyles = {
 };
 
 type SelectProps<Value extends SelectValue = string> = Pick<
-  React.InputHTMLAttributes<HTMLInputElement>,
+  React.ComponentProps<'input'>,
   'aria-describedby' | 'aria-invalid' | 'aria-label' | 'id' | 'onBlur'
 > & {
   classes?: SelectClasses;

@@ -1,22 +1,15 @@
 import { cva } from 'class-variance-authority';
-import {
-  createElement,
-  forwardRef,
-  type ComponentPropsWithoutRef,
-  type ComponentRef,
-  type ForwardedRef,
-  type ReactElement,
-  type RefAttributes,
-} from 'react';
+import { createElement, type ComponentProps } from 'react';
 
 import { cn } from '../lib/utils';
+import type { NativeElementProps } from '../types/props';
 import { useComponentDefaults } from './provider';
 
 type TypographyTitleLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
-type TypographyTitleProps = ComponentPropsWithoutRef<'h1'> & {
+interface TypographyTitleProps extends NativeElementProps<'h1'> {
   level?: TypographyTitleLevel;
-};
+}
 
 const titleElements = {
   1: 'h1',
@@ -43,19 +36,17 @@ const titleVariants = cva('scroll-m-20 font-heading tracking-tight', {
   },
 });
 
-const TypographyTitle = forwardRef<HTMLHeadingElement, TypographyTitleProps>(
-  ({ className, level = 1, ...props }, ref) => {
-    const Component = titleElements[level];
+const TypographyTitle = ({
+  className,
+  level = 1,
+  ...props
+}: TypographyTitleProps) => {
+  const Component = titleElements[level];
 
-    return (
-      <Component
-        ref={ref}
-        className={cn(titleVariants({ level }), className)}
-        {...props}
-      />
-    );
-  }
-);
+  return (
+    <Component className={cn(titleVariants({ level }), className)} {...props} />
+  );
+};
 
 TypographyTitle.displayName = 'Typography.Title';
 
@@ -64,28 +55,21 @@ type TypographyTextSize = 'sm' | 'md' | 'lg' | 'xl';
 type TypographyTextTone = 'default' | 'muted';
 type TypographyTextWeight = 'normal' | 'medium' | 'semibold';
 
-type TypographyTextOwnProps<Element extends TypographyTextElement> = {
+interface TypographyTextOwnProps<Element extends TypographyTextElement> {
   as?: Element;
   size?: TypographyTextSize;
   tone?: TypographyTextTone;
   weight?: TypographyTextWeight;
-};
+}
 
 type TypographyTextProps<Element extends TypographyTextElement = 'span'> =
   TypographyTextOwnProps<Element> &
-    Omit<
-      ComponentPropsWithoutRef<Element>,
-      keyof TypographyTextOwnProps<Element>
-    >;
+    Omit<ComponentProps<Element>, keyof TypographyTextOwnProps<Element>>;
 
 type TypographyTextProviderDefaults = Pick<
   TypographyTextProps,
   'size' | 'tone' | 'weight'
 >;
-
-type TypographyTextComponent = <Element extends TypographyTextElement = 'span'>(
-  props: TypographyTextProps<Element> & RefAttributes<ComponentRef<Element>>
-) => ReactElement | null;
 
 const textVariants = cva('', {
   variants: {
@@ -112,26 +96,21 @@ const textVariants = cva('', {
   },
 });
 
-const TypographyTextRender = <Element extends TypographyTextElement = 'span'>(
-  {
-    as,
-    className,
-    size: sizeProp,
-    tone: toneProp,
-    weight: weightProp,
-    ...props
-  }: TypographyTextProps<Element>,
-  ref: ForwardedRef<ComponentRef<Element>>
-) => {
+const TypographyText = <Element extends TypographyTextElement = 'span'>({
+  as,
+  className,
+  size: sizeProp,
+  tone: toneProp,
+  weight: weightProp,
+  ...props
+}: TypographyTextProps<Element>) => {
   const defaults = useComponentDefaults('Typography').Text;
   const size = sizeProp ?? defaults?.size ?? 'md';
   const tone = toneProp ?? defaults?.tone ?? 'default';
   const weight = weightProp ?? defaults?.weight ?? 'normal';
 
-  // eslint-disable-next-line react-hooks/refs -- Forward the ref to React without reading it during render.
   return createElement(as ?? 'span', {
     ...props,
-    ref,
     'data-size': size,
     'data-tone': tone,
     'data-weight': weight,
@@ -139,40 +118,32 @@ const TypographyTextRender = <Element extends TypographyTextElement = 'span'>(
   });
 };
 
-const TypographyTextRoot = forwardRef(TypographyTextRender);
+TypographyText.displayName = 'Typography.Text';
 
-TypographyTextRoot.displayName = 'Typography.Text';
+type TypographyBlockquoteProps = NativeElementProps<'blockquote'>;
 
-const TypographyText = TypographyTextRoot as TypographyTextComponent;
-
-type TypographyBlockquoteProps = ComponentPropsWithoutRef<'blockquote'>;
-
-const TypographyBlockquote = forwardRef<
-  HTMLQuoteElement,
-  TypographyBlockquoteProps
->(({ className, ...props }, ref) => (
+const TypographyBlockquote = ({
+  className,
+  ...props
+}: TypographyBlockquoteProps) => (
   <blockquote
-    ref={ref}
     className={cn('mt-6 border-s-2 border-primary ps-6 italic', className)}
     {...props}
   />
-));
+);
 
 TypographyBlockquote.displayName = 'Typography.Blockquote';
 
-type TypographyCodeProps = ComponentPropsWithoutRef<'code'>;
+type TypographyCodeProps = NativeElementProps<'code'>;
 
-const TypographyCode = forwardRef<HTMLElement, TypographyCodeProps>(
-  ({ className, ...props }, ref) => (
-    <code
-      ref={ref}
-      className={cn(
-        'relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold',
-        className
-      )}
-      {...props}
-    />
-  )
+const TypographyCode = ({ className, ...props }: TypographyCodeProps) => (
+  <code
+    className={cn(
+      'relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold',
+      className
+    )}
+    {...props}
+  />
 );
 
 TypographyCode.displayName = 'Typography.Code';

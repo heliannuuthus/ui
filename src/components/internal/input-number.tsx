@@ -2,14 +2,14 @@ import * as React from 'react';
 import { NumberField } from '@base-ui/react/number-field';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 
-import { cn } from '../lib/utils';
+import { cn } from '../../lib/utils';
 import {
   mergeIds,
   registerFormControl,
   useMergedRefs,
   useFormControl,
-} from './internal/form-control';
-import { useComponentDefaults } from './provider';
+} from './form-control';
+import { useComponentDefaults } from '../provider';
 
 type InputNumberSize = 'sm' | 'default' | 'lg';
 
@@ -46,7 +46,7 @@ type InputNumberProps = Omit<
   | 'allowWheelScrub'
   | 'snapOnStep'
 > & {
-  autoComplete?: React.InputHTMLAttributes<HTMLInputElement>['autoComplete'];
+  autoComplete?: React.ComponentProps<'input'>['autoComplete'];
   autoFocus?: boolean;
   className?: string;
   classes?: InputNumberClasses;
@@ -73,7 +73,7 @@ type InputNumberProps = Omit<
     | 'value'
   >;
   inputRef?: React.Ref<HTMLInputElement>;
-  inputMode?: React.InputHTMLAttributes<HTMLInputElement>['inputMode'];
+  inputMode?: React.ComponentProps<'input'>['inputMode'];
   onBlur?: React.FocusEventHandler<HTMLInputElement>;
   onChange?: (value: number | null) => void;
   onCommit?: (value: number | null) => void;

@@ -44,7 +44,7 @@ the packaged component modules, and a gzip size budget for the static CSS.
 The package is intentionally domain-neutral. Authentication flows, API calls, routing and product copy stay in Pallas.
 
 The package implements the domain-neutral shadcn/ui primitives that belong in
-the shared Radix foundation, including Heliannuuthus-owned recipe exports for
+the shared Base UI foundation, including Heliannuuthus-owned recipe exports for
 Table, Date Picker, Form, Input.Number, and Typography.
 
 Form state is available through typed, engine-independent hooks. Create an

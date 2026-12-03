@@ -101,7 +101,7 @@ const NavigationMenu = ({
 const NavigationMenuList = ({
   className,
   ...props
-}: React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.List>) => {
+}: React.ComponentProps<typeof NavigationMenuPrimitive.List>) => {
   return (
     <NavigationMenuPrimitive.List
       data-slot="navigation-menu-list"
@@ -117,7 +117,7 @@ const NavigationMenuList = ({
 const NavigationMenuItem = ({
   className,
   ...props
-}: React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.Item>) => {
+}: React.ComponentProps<typeof NavigationMenuPrimitive.Item>) => {
   return (
     <NavigationMenuPrimitive.Item
       data-slot="navigation-menu-item"

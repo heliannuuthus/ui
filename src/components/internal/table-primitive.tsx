@@ -3,8 +3,8 @@
 import * as React from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 
-import { cn } from '../lib/utils';
-import { Tooltip } from './tooltip';
+import { cn } from '../../lib/utils';
+import { Tooltip } from '../tooltip';
 
 type TableCellAlign = 'start' | 'center' | 'end';
 type TableCellFixed = 'start' | 'end';

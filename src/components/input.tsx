@@ -12,7 +12,7 @@ import {
   useFormControl,
 } from './internal/form-control';
 import { useComponentDefaults } from './provider';
-import { InputNumber } from './input-number';
+import { InputNumber } from './internal/input-number';
 
 type InputOTPVariant = 'connected' | 'separated';
 
@@ -420,4 +420,4 @@ export type {
   InputNumberProviderDefaults,
   InputNumberSize,
   InputNumberStyles,
-} from './input-number';
+} from './internal/input-number';

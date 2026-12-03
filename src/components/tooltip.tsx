@@ -48,7 +48,7 @@ type TooltipDelay = {
 };
 
 type TooltipProps = Omit<
-  React.ComponentPropsWithRef<'div'>,
+  React.ComponentProps<'div'>,
   'children' | 'content' | 'dangerouslySetInnerHTML'
 > &
   Pick<TooltipPrimitiveRootProps, 'defaultOpen' | 'disabled' | 'open'> & {
@@ -120,9 +120,10 @@ const Tooltip = ({
   const resolvedPlacement = placementConfig[placement];
   const isContentEmpty = content == null || content === false || content === '';
   const isDisabled = disabled || isContentEmpty;
-  const trigger = children as React.ReactElement<
-    Pick<React.HTMLAttributes<HTMLElement>, 'aria-describedby' | 'id'>
-  >;
+  const trigger = children as React.ReactElement<{
+    'aria-describedby'?: string;
+    id?: string;
+  }>;
   const describedBy = mergeIds(
     trigger.props['aria-describedby'],
     resolvedOpen && !isDisabled ? popupId : undefined

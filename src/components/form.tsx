@@ -17,7 +17,7 @@ import {
 } from 'react-hook-form';
 
 import { cn } from '../lib/utils';
-import { Field } from './field';
+import { Field } from './internal/field';
 import {
   FormControlProvider,
   isRegisteredFormControl,
