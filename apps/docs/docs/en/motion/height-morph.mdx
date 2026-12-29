@@ -1,0 +1,56 @@
+---
+title: 'Height Morph'
+description: 'Smooth container height expansion and contraction driven by ResizeObserver and a critically damped spring, bridged with a subtle blur(4px) crossfade for any @heliannuuthus/ui container.'
+lang: en
+---
+
+import { MotionRecipe } from '@recipes/_shared/motion-recipe';
+import { HeightMorphPlayground } from '@recipes/height-morph/playground';
+
+# Height Morph
+
+A reusable **smooth container expansion and contraction** motion primitive: `ResizeObserver` tracks the active content's natural height while a critically damped spring (`bounce: 0`) expands or contracts the outer shell smoothly, bridged by a soft `blur(4px)` content crossfade. The core primitive stays container-agnostic; the example demonstrates composing it inside an `@heliannuuthus/ui` `Card` (and it drops just as cleanly into drawers, popovers, accordions, or multi-step forms).
+
+<MotionRecipe
+  title="Height Morph"
+  description="ResizeObserver critically damped spring height morphing + blur(4px) crossfade, composable with any @heliannuuthus/ui container."
+  primitives={['motion/react', 'ResizeObserver', '@heliannuuthus/ui · Card', '@heliannuuthus/ui · Button']}
+  files={[
+    { id: 'motion', label: 'Motion · height-morph.tsx', lang: 'tsx', path: 'recipes/height-morph/height-morph.tsx' },
+    { id: 'usage', label: 'With UI · with-ui.tsx', lang: 'tsx', path: 'recipes/height-morph/with-ui.tsx' },
+    { id: 'styles', label: 'Example styles · with-ui.css', lang: 'css', path: 'recipes/height-morph/with-ui.css' },
+  ]}
+  aiNotes={[
+    'Keep HeightMorph container-agnostic (no hard-coded Card shell or business layout) so it composes inside Card, Drawer, Popover, Accordion, or any @heliannuuthus/ui container.',
+    'Keep the outer container mounted across state transitions (never change the outer Card key); update activeKey instead.',
+    'Measure inner content height with ResizeObserver and interpolate with a critically damped spring (type: "spring", bounce: 0, duration: 0.36) so rapid clicks remain interruptible.',
+    'Bridge content swaps using AnimatePresence mode="popLayout" with filter: blur(4px), opacity, y(+-8px), and scale(0.985), ensuring the measuring wrapper has position: relative.',
+    'Honor useReducedMotion() to disable height morphing, blur, and transform motion under prefers-reduced-motion: reduce.',
+  ]}
+  preview={<HeightMorphPlayground locale="en" />}
+>
+
+```tsx title="recipes/height-morph/height-morph.tsx" file="<root>/recipes/height-morph/height-morph.tsx"
+
+```
+
+```tsx title="recipes/height-morph/with-ui.tsx" file="<root>/recipes/height-morph/with-ui.tsx"
+
+```
+
+```css title="recipes/height-morph/with-ui.css" file="<root>/recipes/height-morph/with-ui.css"
+
+```
+
+</MotionRecipe>
+
+## Motion mechanics
+
+- **1. Critically damped height morph (`ResizeObserver` + `spring`)**: Keeps the outer container mounted and smoothly expands or contracts its height (`bounce: 0, duration: 0.36`), staying interruptible even under rapid state clicks.
+- **2. Blur-bridged content crossfade (`AnimatePresence` + `blur(4px)`)**: Outgoing content exits upward with a soft `4px` blur while incoming content settles crisply into focus.
+- **3. Container-agnostic composition**: The usage example drops `<HeightMorph>` inside an `@heliannuuthus/ui` `Card` with an optional semantic ambient glow; the exact same primitive works inside drawers, dialogs, popovers, and steppers.
+
+## Accessibility & responsive guardrails
+
+- Honors `useReducedMotion()` by disabling spring height, blur, and translation in favor of a subtle `120ms` opacity fade.
+- Expands `scope="viewport"` cleanly to a full-bleed surface on viewports `<= 519px`.

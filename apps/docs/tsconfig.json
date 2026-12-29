@@ -15,10 +15,18 @@
       "@docs/*": ["src/*"],
       "@heliannuuthus/ui": ["../../src/index.ts"],
       "@heliannuuthus/ui/*": ["../../src/components/*"],
+      "@recipes/*": ["recipes/*"],
       "@showcases/*": ["showcases/*"]
     }
   },
-  "include": ["docs", "showcases", "src", "theme", "rspress.config.ts"],
+  "include": [
+    "docs",
+    "recipes",
+    "showcases",
+    "src",
+    "theme",
+    "rspress.config.ts"
+  ],
   "mdx": {
     "checkMdx": true
   }

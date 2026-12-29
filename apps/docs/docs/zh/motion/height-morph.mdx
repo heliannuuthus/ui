@@ -1,0 +1,56 @@
+---
+title: 'Height Morph 高度形变'
+description: '基于 ResizeObserver 与临界阻尼弹簧的容器自适应高度扩张与收缩动效，辅以 blur(4px) 内容桥接，可直接组合到任意 @heliannuuthus/ui 容器中。'
+lang: zh-Hans
+---
+
+import { MotionRecipe } from '@recipes/_shared/motion-recipe';
+import { HeightMorphPlayground } from '@recipes/height-morph/playground';
+
+# Height Morph 高度形变
+
+一种通用的**容器高度平滑扩张与收缩动效**：通过 `ResizeObserver` 监听内部内容高度变化，使用无过冲的临界阻尼弹簧（`spring, bounce: 0`）平滑驱动外层容器高度形变，并在状态切换瞬间用轻微 `blur(4px)` 桥接新旧内容。底层实现不耦合特定容器，示例展示如何直接将其应用到 `@heliannuuthus/ui` 的 `Card` 上（也可用于 Drawer、Popover、步骤表单或折叠面板）。
+
+<MotionRecipe
+  title="Height Morph 高度形变"
+  description="ResizeObserver 临界阻尼弹簧高度形变 + blur(4px) 内容桥接，可组合到任意 @heliannuuthus/ui 容器。"
+  primitives={['motion/react', 'ResizeObserver', '@heliannuuthus/ui · Card', '@heliannuuthus/ui · Button']}
+  files={[
+    { id: 'motion', label: '底层动效 · height-morph.tsx', lang: 'tsx', path: 'recipes/height-morph/height-morph.tsx' },
+    { id: 'usage', label: '结合 UI 用法 · with-ui.tsx', lang: 'tsx', path: 'recipes/height-morph/with-ui.tsx' },
+    { id: 'styles', label: '示例样式 · with-ui.css', lang: 'css', path: 'recipes/height-morph/with-ui.css' },
+  ]}
+  aiNotes={[
+    '底层动效 HeightMorph 不应耦合具体业务布局或 Card 外壳，保持为纯容器高度形变原语，可套在 Card、Drawer、Popover、Accordion 等任意 @heliannuuthus/ui 容器内。',
+    '状态切换时保持外层容器始终挂载（不要改外层 Card 的 key），只通过改变 activeKey 驱动内容切换与高度形变。',
+    '高度形变通过 ResizeObserver 测量内部内容实际高度，并用 motion.div 的无过冲临界阻尼弹簧（type: "spring", bounce: 0, duration: 0.36）插值，支持快速连点中途打断。',
+    '内容切换使用 AnimatePresence mode="popLayout" + filter: blur(4px) + opacity + y(±8px) + scale(0.985)，测量容器必须设置 position: relative 以保证离场节点对齐。',
+    '必须通过 useReducedMotion() 在 prefers-reduced-motion: reduce 下关闭高度形变、模糊与位移，仅保留极轻的透明度切换。',
+  ]}
+  preview={<HeightMorphPlayground locale="zh" />}
+>
+
+```tsx title="recipes/height-morph/height-morph.tsx" file="<root>/recipes/height-morph/height-morph.tsx"
+
+```
+
+```tsx title="recipes/height-morph/with-ui.tsx" file="<root>/recipes/height-morph/with-ui.tsx"
+
+```
+
+```css title="recipes/height-morph/with-ui.css" file="<root>/recipes/height-morph/with-ui.css"
+
+```
+
+</MotionRecipe>
+
+## 动效机制
+
+- **1. 临界阻尼高度形变（`ResizeObserver` + `spring`）**：外层容器始终保持挂载，通过 `ResizeObserver` 追踪内容真实高度，以 `type: 'spring', bounce: 0, duration: 0.36` 平滑扩张或收缩，快速连续切换状态时可无缝打断。
+- **2. 模糊桥接内容切换（`AnimatePresence` + `blur(4px)`）**：旧内容轻微上浮虚化退出、新内容从下方聚焦浮现，消除不同高度布局硬切时的闪烁与重影。
+- **3. 容器无关组合**：示例将 `<HeightMorph>` 直接放进 `@heliannuuthus/ui` `Card`，并叠加可选的顶部环境光色斑；同一套底层实现也可以原样用于抽屉、弹窗、气泡卡片与多步骤表单。
+
+## 无障碍与响应式约束
+
+- 通过 `useReducedMotion()` 自动在 `prefers-reduced-motion: reduce` 下关闭弹簧缩放、模糊与位移，降级为 `120ms` 轻淡入淡出。
+- 在示例的全屏浮层模式（`scope="viewport"`）下，窄屏（`≤ 519px`）自动铺满平面，避免移动端卡片被挤压。

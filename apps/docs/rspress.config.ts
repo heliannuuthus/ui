@@ -8,6 +8,11 @@ import {
   componentNavigationName,
   componentSlug,
 } from './src/component-catalog';
+import {
+  motionGroups,
+  motionNavigationName,
+  motionSlug,
+} from './src/motion-catalog';
 import { handbookSections } from './src/handbook-navigation';
 import { remarkUiDirectives } from './src/rspress/remark-ui-directives';
 
@@ -20,6 +25,7 @@ const distDirectory = fileURLToPath(new URL('./dist', import.meta.url));
 
 const aliases = {
   '@docs': fileURLToPath(new URL('./src', import.meta.url)),
+  '@recipes': fileURLToPath(new URL('./recipes', import.meta.url)),
   '@showcases': fileURLToPath(new URL('./showcases', import.meta.url)),
   '@heliannuuthus/ui/styles.css': uiStyles,
   '@heliannuuthus/ui': uiEntry,
@@ -61,6 +67,20 @@ const componentSidebar = (locale: 'zh' | 'en') => [
     items: group.items.map((name) => ({
       text: componentNavigationName(name, locale),
       link: `/${locale}/components/${componentSlug(name)}`,
+    })),
+  })),
+];
+
+const motionSidebar = (locale: 'zh' | 'en') => [
+  {
+    text: locale === 'zh' ? '动效配方' : 'Recipes',
+    link: `/${locale}/motion/`,
+  },
+  ...motionGroups.map((group) => ({
+    text: locale === 'zh' ? group.title : group.enTitle,
+    items: group.items.map((name) => ({
+      text: motionNavigationName(name, locale),
+      link: `/${locale}/motion/${motionSlug(name)}`,
     })),
   })),
 ];
@@ -141,8 +161,10 @@ export default defineConfig({
     sidebar: {
       '/en/components/': componentSidebar('en'),
       '/en/docs/': handbookSidebar('en'),
+      '/en/motion/': motionSidebar('en'),
       '/zh/components/': componentSidebar('zh'),
       '/zh/docs/': handbookSidebar('zh'),
+      '/zh/motion/': motionSidebar('zh'),
     },
     socialLinks: [
       {

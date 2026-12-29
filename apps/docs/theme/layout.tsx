@@ -4,6 +4,8 @@ import {
   Layout as UiLayout,
   Provider,
   ScrollArea,
+  Segmented,
+  Tag,
   Typography,
 } from '@heliannuuthus/ui';
 import {
@@ -29,6 +31,11 @@ import {
   componentNavigationName,
   componentSlug,
 } from '../src/component-catalog';
+import {
+  motionGroups,
+  motionNavigationName,
+  motionSlug,
+} from '../src/motion-catalog';
 import { handbookSections } from '../src/handbook-navigation';
 import { DocsMdxProvider } from './mdx-content';
 import { InternalButtonLink } from './internal-link';
@@ -82,8 +89,14 @@ export const Layout = () => {
   }, [location.hash, location.pathname]);
   const locale = routeLocale(location.pathname);
   const componentPage = location.pathname.startsWith(`/${locale}/components`);
+  const motionPage = location.pathname.startsWith(`/${locale}/motion`);
   const handbookPage = location.pathname.startsWith(`/${locale}/docs`);
-  const sidebarPage = componentPage || handbookPage;
+  const sidebarPage = componentPage || motionPage || handbookPage;
+  const activeSection = motionPage
+    ? 'motion'
+    : componentPage
+      ? 'components'
+      : 'guide';
   const pageType =
     typeof frontmatter.pageType === 'string' ? frontmatter.pageType : 'article';
 
@@ -198,47 +211,80 @@ export const Layout = () => {
           onFocusCapture={() => setHeaderHidden(false)}
           ref={headerRef}
         >
-          {sidebarPage ? (
-            <Button
-              aria-label={
-                navigationOpen
-                  ? locale === 'zh'
-                    ? '关闭导航'
-                    : 'Close navigation'
-                  : locale === 'zh'
-                    ? '打开导航'
-                    : 'Open navigation'
-              }
-              className="docs-mobile-menu"
-              onClick={() => setNavigationOpen((open) => !open)}
-              size="icon"
-              variant="ghost"
-            >
-              {navigationOpen ? (
-                <X aria-hidden="true" />
-              ) : (
-                <Menu aria-hidden="true" />
-              )}
-            </Button>
-          ) : null}
+          <div className="docs-header-start">
+            {sidebarPage ? (
+              <Button
+                aria-label={
+                  navigationOpen
+                    ? locale === 'zh'
+                      ? '关闭导航'
+                      : 'Close navigation'
+                    : locale === 'zh'
+                      ? '打开导航'
+                      : 'Open navigation'
+                }
+                className="docs-mobile-menu"
+                onClick={() => setNavigationOpen((open) => !open)}
+                size="icon"
+                variant="ghost"
+              >
+                {navigationOpen ? (
+                  <X aria-hidden="true" />
+                ) : (
+                  <Menu aria-hidden="true" />
+                )}
+              </Button>
+            ) : null}
 
-          <div className="docs-brand-slot">
-            <InternalButtonLink
-              aria-current={
-                normalizePath(location.pathname) === `/${locale}`
-                  ? 'page'
-                  : undefined
-              }
-              className="docs-brand"
-              href={`/${locale}/`}
+            <div className="docs-brand-slot">
+              <InternalButtonLink
+                aria-current={
+                  normalizePath(location.pathname) === `/${locale}`
+                    ? 'page'
+                    : undefined
+                }
+                className="docs-brand"
+                href={`/${locale}/`}
+                size="sm"
+                variant="ghost"
+              >
+                <img alt="" height="30" src="/heliannuuthus.png" width="30" />
+                <Typography.Text as="span" weight="semibold">
+                  Heliannuuthus UI
+                </Typography.Text>
+              </InternalButtonLink>
+            </div>
+          </div>
+
+          <div className="docs-header-switcher">
+            <Segmented
+              aria-label={locale === 'zh' ? '切换文档板块' : 'Switch section'}
               size="sm"
-              variant="ghost"
-            >
-              <img alt="" height="30" src="/heliannuuthus.png" width="30" />
-              <Typography.Text as="span" weight="semibold">
-                Heliannuuthus UI
-              </Typography.Text>
-            </InternalButtonLink>
+              value={activeSection}
+              onChange={(next) => {
+                if (next === 'motion') {
+                  void navigate(`/${locale}/motion/`);
+                } else if (next === 'components') {
+                  void navigate(`/${locale}/components/`);
+                } else {
+                  void navigate(`/${locale}/docs/getting-started`);
+                }
+              }}
+              options={[
+                {
+                  label: locale === 'zh' ? '指南' : 'Guide',
+                  value: 'guide',
+                },
+                {
+                  label: locale === 'zh' ? '组件' : 'UI',
+                  value: 'components',
+                },
+                {
+                  label: locale === 'zh' ? '动效' : 'Motion',
+                  value: 'motion',
+                },
+              ]}
+            />
           </div>
 
           <div className="docs-header-actions">
@@ -356,9 +402,13 @@ export const Layout = () => {
                       ? locale === 'zh'
                         ? '组件导航'
                         : 'Component navigation'
-                      : locale === 'zh'
-                        ? '文档章节导航'
-                        : 'Guide navigation'
+                      : motionPage
+                        ? locale === 'zh'
+                          ? '动效配方导航'
+                          : 'Motion recipes navigation'
+                        : locale === 'zh'
+                          ? '文档章节导航'
+                          : 'Guide navigation'
                   }
                 >
                   {componentPage ? (
@@ -402,6 +452,58 @@ export const Layout = () => {
                                     variant="ghost"
                                   >
                                     {componentNavigationName(name, locale)}
+                                  </InternalButtonLink>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </section>
+                      ))}
+                    </>
+                  ) : motionPage ? (
+                    <>
+                      <div className="docs-sidebar-package">
+                        <Tag>AI-Native Open-Code</Tag>
+                      </div>
+                      <InternalButtonLink
+                        aria-current={
+                          normalizePath(location.pathname) ===
+                          `/${locale}/motion`
+                            ? 'page'
+                            : undefined
+                        }
+                        block
+                        className="docs-sidebar-overview"
+                        href={`/${locale}/motion/`}
+                        onClick={() => setNavigationOpen(false)}
+                        size="sm"
+                        variant="ghost"
+                      >
+                        {locale === 'zh' ? '动效配方' : 'Recipes'}
+                      </InternalButtonLink>
+                      {motionGroups.map((group) => (
+                        <section className="docs-sidebar-group" key={group.key}>
+                          <Typography.Title level={2}>
+                            {locale === 'zh' ? group.title : group.enTitle}
+                          </Typography.Title>
+                          <ul>
+                            {group.items.map((name) => {
+                              const href = `/${locale}/motion/${motionSlug(name)}`;
+                              return (
+                                <li key={name}>
+                                  <InternalButtonLink
+                                    aria-current={
+                                      normalizePath(location.pathname) === href
+                                        ? 'page'
+                                        : undefined
+                                    }
+                                    block
+                                    href={href}
+                                    onClick={() => setNavigationOpen(false)}
+                                    size="sm"
+                                    variant="ghost"
+                                  >
+                                    {motionNavigationName(name, locale)}
                                   </InternalButtonLink>
                                 </li>
                               );

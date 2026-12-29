@@ -1,0 +1,56 @@
+---
+title: 'Liquid Morph 液态凝结'
+description: '96 点等弧长双丝折光毛细波变形动效：在液态流动与任意目标几何轮廓之间平滑凝结，并带动中心元素同步浮现。'
+lang: zh-Hans
+---
+
+import { MotionRecipe } from '@recipes/_shared/motion-recipe';
+import { LiquidMorphPlayground } from '@recipes/liquid-morph/playground';
+
+# Liquid Morph 液态凝结
+
+一种连续物理轮廓变形动效：通过 96 点等弧长重采样与三谐波毛细波，让图形在液态流动与任意目标几何轮廓之间无扭转凝结，同时用双丝回声滞后和 `smoothstep` 曲线带动内部元素浮现。下面以结合 `@heliannuuthus/ui` 实现品牌加载态作为示例用法。
+
+<MotionRecipe
+  title="Liquid Morph 液态凝结动效"
+  description="96 点等弧长双丝折光毛细波变形动效，以及结合 @heliannuuthus/ui 实现加载态的示例用法。"
+  primitives={['SVG 96-pt', 'rAF', '@heliannuuthus/ui · cn', '@heliannuuthus/ui · Typography']}
+  files={[
+    { id: 'motion', label: '底层动效 · liquid-morph.ts', lang: 'ts', path: 'recipes/liquid-morph/liquid-morph.ts' },
+    { id: 'usage', label: '结合 UI 用法 · with-ui.tsx', lang: 'tsx', path: 'recipes/liquid-morph/with-ui.tsx' },
+  ]}
+  aiNotes={[
+    '核心动效资产是纯数学引擎 liquid-morph.ts（零 React / UI 框架耦合），加载态只是将其与 @heliannuuthus/ui（cn、Typography、--primary）组合的一个用法示例。',
+    '所有几何轮廓在 256×256 viewBox 内按 96 个等弧长点顺时针重采样且锚定 12 点钟起点，新增业务品牌轮廓时直接调用 sampleClosedContour() 即可无扭曲接入。',
+    '主轮廓（phaseOffset=0, scale=1）与外回声丝（phaseOffset=0.38, scale=1.07）同源驱动；中心图标使用 smoothstep 透明度与 0.86 → 1.00 缩放，仅操作 opacity 和 transform。',
+    '必须保留 prefers-reduced-motion: reduce 静态凝结降级与 document.hidden 后台暂停逻辑。',
+  ]}
+  preview={<LiquidMorphPlayground locale="zh" />}
+>
+
+```ts title="recipes/liquid-morph/liquid-morph.ts" file="<root>/recipes/liquid-morph/liquid-morph.ts"
+
+```
+
+```tsx title="recipes/liquid-morph/with-ui.tsx" file="<root>/recipes/liquid-morph/with-ui.tsx"
+
+```
+
+</MotionRecipe>
+
+## 物理模型与参数
+
+- **96 点等弧长重采样（`sampleClosedContour`）**：任何闭合轮廓（盾牌、六边形、菱形、正圆、超椭圆或业务品牌路径）均从 12 点钟方向顺时针等距采样，确保液化与凝结之间零扭转。
+- **双丝折光回声**：主轮廓（`phaseOffset = 0`、`radiusScale = 1`）与外回声丝（`phaseOffset = 0.38`、`radiusScale = 1.07`）共享同一组三谐波毛细波，产生细腻的液面滞后感。
+- **内部元素同步凝结**：仅在液化度收敛时通过 `smoothstep`（`s²(3 - 2s)`）驱动内部图标的 `opacity` 与 `scale(0.86 → 1)`，避免图形在流动期穿帮。
+
+## 常见应用场景
+
+- **跨系统加载态**：多个独立应用共用同一套液态呼吸节奏，凝结时各自成型为专属几何轮廓与图标（如上方示例）。
+- **品牌徽标与状态切换**：同样适用于权限校验、任务状态凝结或品牌标识的轻呼吸动效。
+
+## 无障碍与性能约束
+
+- `prefers-reduced-motion: reduce` 下自动停止 `requestAnimationFrame` 并静态停留在凝结轮廓。
+- 页面不可见（`document.hidden`）时暂停帧循环，切回后无缝续播。
+- 作为加载态使用时搭配 `role="status"` 与 `aria-live="polite"`。

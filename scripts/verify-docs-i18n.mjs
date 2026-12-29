@@ -23,6 +23,14 @@ const loadDocsData = async () => {
           zhComponentNames,
         } from './apps/docs/src/component-catalog.ts'
         export { componentSearchMetadata } from './apps/docs/src/component-metadata.ts'
+        export {
+          localizedMotionName,
+          motionCatalog,
+          motionGroups,
+          motionSlug,
+          zhMotionNames,
+        } from './apps/docs/src/motion-catalog.ts'
+        export { motionSearchMetadata } from './apps/docs/src/motion-metadata.ts'
         export { localizedPath } from './apps/docs/src/i18n/paths.ts'
         export {
           defaultLocale,
@@ -80,13 +88,18 @@ const {
   htmlLanguage,
   isDocsLocale,
   localizedComponentName,
+  localizedMotionName,
   localizedPath,
+  motionCatalog,
+  motionSearchMetadata,
+  motionSlug,
   orderApiProperties,
   orderPropertyEntries,
   qualifiedApiPropertyName,
   resources,
   supportedLocales,
   zhComponentNames,
+  zhMotionNames,
 } = await loadDocsData();
 
 const apiOrderFixture = [
@@ -196,8 +209,30 @@ for (const slug of catalogSlugs) {
   assert.equal(new Set(enAliases).size, enAliases.length);
 }
 
+const motionSlugs = motionCatalog.map(motionSlug);
+assert.equal(new Set(motionSlugs).size, motionSlugs.length);
+assert.deepEqual(
+  Object.keys(motionSearchMetadata).sort(),
+  [...motionSlugs].sort()
+);
+assert.deepEqual(Object.keys(zhMotionNames).sort(), [...motionCatalog].sort());
+
+for (const motionName of motionCatalog) {
+  assert.equal(localizedMotionName(motionName, 'en'), motionName);
+  assert.match(localizedMotionName(motionName, 'zh'), chinesePattern);
+}
+
+for (const slug of motionSlugs) {
+  const [summary, zhAliases, enAliases] = motionSearchMetadata[slug];
+  assert.ok(summary.trim(), `motion "${slug}" needs an English summary.`);
+  assert.ok(zhAliases.length > 0, `motion "${slug}" needs Chinese aliases.`);
+  assert.ok(enAliases.length > 0, `motion "${slug}" needs English aliases.`);
+  assert.equal(new Set(zhAliases).size, zhAliases.length);
+  assert.equal(new Set(enAliases).size, enAliases.length);
+}
+
 globalThis.console.log(
   `Verified ${supportedLocales.length} locales, ${zhKeys.length} translation ` +
     `keys, ${contentEntries.length} content translations, ${catalogSlugs.length} ` +
-    'component metadata entries, and localized paths.'
+    `UI + ${motionSlugs.length} motion recipe metadata entries, and localized paths.`
 );

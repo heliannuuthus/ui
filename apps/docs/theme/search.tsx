@@ -1,6 +1,12 @@
 import { Button, Command, Kbd, Typography } from '@heliannuuthus/ui';
 import { useLocation, useNavigate } from '@rspress/core/runtime';
-import { ArrowRight, Box, Search as SearchIcon, SearchX } from 'lucide-react';
+import {
+  ArrowRight,
+  Box,
+  Search as SearchIcon,
+  SearchX,
+  Sparkles,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   componentGroups,
@@ -8,6 +14,12 @@ import {
   localizedComponentName,
 } from '../src/component-catalog';
 import { componentSearchMetadata } from '../src/component-metadata';
+import {
+  localizedMotionName,
+  motionGroups,
+  motionSlug,
+} from '../src/motion-catalog';
+import { motionSearchMetadata } from '../src/motion-metadata';
 
 const groupNames = {
   actions: { en: 'Actions and menus', zh: '操作与菜单' },
@@ -42,6 +54,11 @@ export const Search = () => {
   const selectComponent = (slug: string) => {
     setOpen(false);
     void navigate(`/${locale}/components/${slug}`);
+  };
+
+  const selectMotion = (slug: string) => {
+    setOpen(false);
+    void navigate(`/${locale}/motion/${slug}`);
   };
 
   return (
@@ -90,38 +107,75 @@ export const Search = () => {
             {locale === 'zh' ? '没有匹配的组件' : 'No matching components'}
           </Typography.Text>
         }
-        groups={componentGroups.map((group) => ({
-          heading: groupNames[group.key][locale],
-          options: group.items.map((item) => {
-            const slug = componentSlug(item);
-            const [summary, zhAliases, enAliases] =
-              componentSearchMetadata[slug];
+        groups={[
+          ...componentGroups.map((group) => ({
+            heading: groupNames[group.key][locale],
+            options: group.items.map((item) => {
+              const slug = componentSlug(item);
+              const [summary, zhAliases, enAliases] =
+                componentSearchMetadata[slug];
 
-            return {
-              icon: <Box aria-hidden="true" />,
-              keywords: [
-                item,
-                localizedComponentName(item, locale),
-                groupNames[group.key][locale],
-                summary,
-                ...(locale === 'zh' ? zhAliases : enAliases),
-              ],
-              label: (
-                <span className="docs-search-result">
-                  <Typography.Text as="span" size="sm" weight="semibold">
-                    {localizedComponentName(item, locale)}
-                  </Typography.Text>
-                  <Typography.Text as="small" size="sm" tone="muted">
-                    {locale === 'en' ? summary : item}
-                  </Typography.Text>
-                </span>
-              ),
-              onSelect: () => selectComponent(slug),
-              shortcut: <ArrowRight aria-hidden="true" />,
-              value: slug,
-            };
-          }),
-        }))}
+              return {
+                icon: <Box aria-hidden="true" />,
+                keywords: [
+                  item,
+                  localizedComponentName(item, locale),
+                  groupNames[group.key][locale],
+                  summary,
+                  ...(locale === 'zh' ? zhAliases : enAliases),
+                ],
+                label: (
+                  <span className="docs-search-result">
+                    <Typography.Text as="span" size="sm" weight="semibold">
+                      {localizedComponentName(item, locale)}
+                    </Typography.Text>
+                    <Typography.Text as="small" size="sm" tone="muted">
+                      {locale === 'en' ? summary : item}
+                    </Typography.Text>
+                  </span>
+                ),
+                onSelect: () => selectComponent(slug),
+                shortcut: <ArrowRight aria-hidden="true" />,
+                value: slug,
+              };
+            }),
+          })),
+          ...motionGroups.map((group) => ({
+            heading:
+              locale === 'zh'
+                ? `动效配方 · ${group.title}`
+                : `Motion · ${group.enTitle}`,
+            options: group.items.map((item) => {
+              const slug = motionSlug(item);
+              const [summary, zhAliases, enAliases] =
+                motionSearchMetadata[slug];
+
+              return {
+                icon: <Sparkles aria-hidden="true" />,
+                keywords: [
+                  item,
+                  localizedMotionName(item, locale),
+                  locale === 'zh' ? group.title : group.enTitle,
+                  summary,
+                  ...(locale === 'zh' ? zhAliases : enAliases),
+                ],
+                label: (
+                  <span className="docs-search-result">
+                    <Typography.Text as="span" size="sm" weight="semibold">
+                      {localizedMotionName(item, locale)}
+                    </Typography.Text>
+                    <Typography.Text as="small" size="sm" tone="muted">
+                      {locale === 'en' ? summary : item}
+                    </Typography.Text>
+                  </span>
+                ),
+                onSelect: () => selectMotion(slug),
+                shortcut: <ArrowRight aria-hidden="true" />,
+                value: `motion-${slug}`,
+              };
+            }),
+          })),
+        ]}
         input={{
           placeholder:
             locale === 'zh' ? '搜索组件名称或用途…' : 'Search components…',
