@@ -23,6 +23,10 @@ const loadCatalog = async () => {
           componentSlug,
         } from './apps/docs/src/component-catalog.ts'
         export {
+          motionCatalog,
+          motionSlug,
+        } from './apps/docs/src/motion-catalog.ts'
+        export {
           handbookPageSlugs,
         } from './apps/docs/src/handbook-navigation.ts'
       `,
@@ -97,7 +101,9 @@ const catalog = await loadCatalog();
 const sourceLocalizer = await loadSourceLocalizer();
 const { apiTypeDefinitions } = await loadApiTypeDefinitions();
 const slugs = catalog.componentCatalog.map(catalog.componentSlug);
+const motionSlugs = catalog.motionCatalog.map(catalog.motionSlug);
 const casesBySlug = new Map();
+const motionFilesBySlug = new Map();
 
 assert.ok(
   Object.keys(apiTypeDefinitions).length > 0,
@@ -116,6 +122,7 @@ for (const locale of ['zh', 'en']) {
     'index.mdx',
     'docs/getting-started.mdx',
     'components/index.mdx',
+    'motion/index.mdx',
   ]) {
     const source = await readFile(
       resolve(docsRoot, locale, relativePath),
@@ -250,6 +257,70 @@ for (const locale of ['zh', 'en']) {
       );
     } else {
       casesBySlug.set(slug, caseFiles);
+    }
+  }
+
+  const motionMeta = JSON.parse(
+    await readFile(resolve(docsRoot, locale, 'motion/_meta.json'), 'utf8')
+  );
+  const motionMetaNames = motionMeta
+    .filter((item) => item.name !== 'index')
+    .map((item) => item.name);
+
+  assert.deepEqual(
+    motionMetaNames,
+    motionSlugs,
+    `${locale} motion sidebar must exactly follow motionCatalog.`
+  );
+
+  for (const slug of motionSlugs) {
+    const pagePath = resolve(docsRoot, locale, 'motion', `${slug}.mdx`);
+    const source = await readFile(pagePath, 'utf8');
+
+    assert.match(source, /^---\n[\s\S]*?title:/, `${pagePath} needs a title.`);
+    assert.match(
+      source,
+      /description:/,
+      `${pagePath} needs a searchable description.`
+    );
+    assert.match(
+      source,
+      new RegExp(`lang: ${locale === 'zh' ? 'zh-Hans' : 'en'}`),
+      `${pagePath} must declare the exact document language.`
+    );
+    assert.match(
+      source,
+      /<MotionRecipe[\s\S]*?>[\s\S]*?<\/MotionRecipe>/u,
+      `${pagePath} must render its recipe through MotionRecipe.`
+    );
+
+    const recipeFiles = Array.from(
+      source.matchAll(
+        new RegExp(
+          `title="recipes/${slug}/([^"]+)" file="<root>/recipes/${slug}/\\1"\\n\\n\\x60\\x60\\x60`,
+          'g'
+        )
+      ),
+      (match) => match[1]
+    );
+    assert.ok(
+      recipeFiles.length > 0,
+      `${pagePath} must reference its recipe source files.`
+    );
+
+    for (const file of recipeFiles) {
+      await access(resolve(docsAppRoot, 'recipes', slug, file));
+    }
+
+    const existing = motionFilesBySlug.get(slug);
+    if (existing) {
+      assert.deepEqual(
+        recipeFiles,
+        existing,
+        `motion ${slug} must reference the same recipe files in zh and en.`
+      );
+    } else {
+      motionFilesBySlug.set(slug, recipeFiles);
     }
   }
 }

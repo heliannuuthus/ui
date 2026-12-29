@@ -1,0 +1,56 @@
+---
+title: 'Liquid Morph'
+description: 'A 96-point equal-arc-length dual-strand capillary morphing effect that breathes between fluid motion and any target geometric contour while crystallizing inner elements in sync.'
+lang: en
+---
+
+import { MotionRecipe } from '@recipes/_shared/motion-recipe';
+import { LiquidMorphPlayground } from '@recipes/liquid-morph/playground';
+
+# Liquid Morph
+
+A continuous silhouette-morphing effect driven by 96-point equal-arc-length resampling and three harmonic capillary waves. It breathes smoothly between fluid motion and any closed geometric contour while revealing an inner element with a `smoothstep` curve. Below is an example applying it as a loading state with `@heliannuuthus/ui`.
+
+<MotionRecipe
+  title="Liquid Morph"
+  description="Pure 96-point dual-strand capillary morphing engine paired with an @heliannuuthus/ui loading usage example."
+  primitives={['SVG 96-pt', 'rAF', '@heliannuuthus/ui · cn', '@heliannuuthus/ui · Typography']}
+  files={[
+    { id: 'motion', label: 'Motion · liquid-morph.ts', lang: 'ts', path: 'recipes/liquid-morph/liquid-morph.ts' },
+    { id: 'usage', label: 'With UI · with-ui.tsx', lang: 'tsx', path: 'recipes/liquid-morph/with-ui.tsx' },
+  ]}
+  aiNotes={[
+    'The core motion asset is the framework-free math engine liquid-morph.ts; the loading indicator is simply one usage example paired with @heliannuuthus/ui (cn, Typography, --primary).',
+    'Every contour is resampled clockwise into 96 equal-arc-length points starting at 12 o clock in a 256x256 viewBox. Call sampleClosedContour() to add custom silhouettes without twisting.',
+    'Drive primary (phaseOffset=0, scale=1) and echo (phaseOffset=0.38, scale=1.07) strands together; reveal inner marks with smoothstep opacity and 0.86 -> 1.00 scale.',
+    'Preserve prefers-reduced-motion: reduce static crystallization fallback and document.hidden frame pausing.',
+  ]}
+  preview={<LiquidMorphPlayground locale="en" />}
+>
+
+```ts title="recipes/liquid-morph/liquid-morph.ts" file="<root>/recipes/liquid-morph/liquid-morph.ts"
+
+```
+
+```tsx title="recipes/liquid-morph/with-ui.tsx" file="<root>/recipes/liquid-morph/with-ui.tsx"
+
+```
+
+</MotionRecipe>
+
+## Physics & parameters
+
+- **96-point equal-arc-length resampling (`sampleClosedContour`)**: Any closed contour (shield, hexagon, diamond, circle, squircle, or custom brand path) is sampled clockwise from 12 o'clock so fluid-to-solid morphing never twists.
+- **Dual-strand echo lag**: The primary contour (`phaseOffset = 0, radiusScale = 1`) and echo strand (`phaseOffset = 0.38, radiusScale = 1.07`) share three harmonic capillary waves for subtle refraction depth.
+- **Synchronized inner crystallization**: Inner marks fade and scale (`0.86 → 1`) via `smoothstep` only as liquefaction settles.
+
+## Typical applications
+
+- **Cross-app loading states**: Multiple applications share one fluid rhythm while crystallizing into distinct silhouettes and icons (shown above).
+- **Status marks & ambient emblems**: Equally suited for verification states, status crystallization, or calm hero marks.
+
+## Accessibility & performance guardrails
+
+- Stops `requestAnimationFrame` and freezes on the resting contour under `prefers-reduced-motion: reduce`.
+- Pauses automatically while `document.hidden` is true and resumes smoothly on return.
+- Pair with `role="status"` and `aria-live="polite"` when used as a loading indicator.

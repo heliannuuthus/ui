@@ -1,0 +1,112 @@
+.docs-article:has(.motion-recipe-card) {
+  max-width: 64rem;
+}
+
+.motion-recipe-card {
+  --card-spacing: 0px;
+  width: 100%;
+  margin-top: 1.5rem;
+  overflow: hidden;
+  border-radius: calc(var(--radius) * 1.25);
+}
+
+.motion-recipe-content {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.motion-recipe-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+  background: var(--card);
+}
+
+.motion-recipe-tabs {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.motion-recipe-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.motion-recipe-ai-button {
+  flex: none;
+}
+
+.motion-recipe-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 24rem;
+  background:
+    radial-gradient(
+      circle at 1px 1px,
+      color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
+      transparent 0
+    ),
+    color-mix(in oklab, var(--muted) 32%, var(--background));
+  background-size:
+    20px 20px,
+    auto;
+}
+
+.motion-recipe-code-pane {
+  background: var(--card);
+}
+
+.motion-recipe-code-pane .docs-code-block {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.motion-recipe-code-pane .docs-code-title {
+  display: none;
+}
+
+.motion-recipe-code-pane .docs-code-content {
+  max-height: 30rem;
+}
+
+.motion-playground {
+  display: flex;
+  width: 100%;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.motion-playground-canvas {
+  display: flex;
+  width: 100%;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 19rem;
+  padding: 2.5rem 1.5rem;
+}
+
+.motion-playground-canvas--flush {
+  padding: 0;
+}
+
+.motion-playground-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid color-mix(in oklab, var(--border) 68%, transparent);
+  background: color-mix(in oklab, var(--card) 86%, transparent);
+  backdrop-filter: blur(8px);
+}

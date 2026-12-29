@@ -1,0 +1,17 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "动效总览"
+  },
+  {
+    "type": "file",
+    "name": "liquid-morph",
+    "label": "液态凝结"
+  },
+  {
+    "type": "file",
+    "name": "height-morph",
+    "label": "高度形变"
+  }
+]

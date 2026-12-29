@@ -1196,6 +1196,99 @@
   border-top-color: var(--primary);
   border-radius: 999px;
 }
+
+.motion-overview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.motion-overview-row {
+  --card-spacing: 0px;
+  overflow: hidden;
+  border-radius: calc(var(--radius) * 1.25);
+}
+
+.motion-overview-row-content {
+  display: grid;
+  grid-template-columns: minmax(18rem, 42%) minmax(0, 1fr);
+  padding: 0;
+}
+
+.motion-overview-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 15.5rem;
+  padding: 2rem 1.5rem;
+  border-right: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+  background:
+    radial-gradient(
+      circle at 1px 1px,
+      color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+      transparent 0
+    ),
+    color-mix(in oklab, var(--muted) 36%, var(--background));
+  background-size:
+    20px 20px,
+    auto;
+}
+
+.motion-overview-stage--flush {
+  padding: 0;
+}
+
+.motion-overview-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.875rem;
+  padding: 1.75rem 2rem;
+}
+
+.motion-overview-info h2,
+.motion-overview-info p {
+  margin: 0 !important;
+}
+
+.motion-overview-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.motion-overview-action {
+  margin-top: 0.25rem;
+}
+
+.motion-overview-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.motion-overview-link svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.motion-overview-link:hover svg {
+  transform: translateX(3px);
+}
+
+@media (max-width: 780px) {
+  .motion-overview-row-content {
+    grid-template-columns: 1fr;
+  }
+
+  .motion-overview-stage {
+    border-right: none;
+    border-bottom: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+  }
+}
 .preview-toast {
   box-shadow: 0 0.35rem 0.9rem
     color-mix(in oklab, var(--foreground) 8%, transparent);
